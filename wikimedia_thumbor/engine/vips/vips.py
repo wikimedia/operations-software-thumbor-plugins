@@ -56,22 +56,21 @@ class Engine(BaseWikimediaEngine):
         if not hasattr(self.context.request, "extension"):
             return super().create_image(buffer)
 
-        # We shrink to roughly twice the size we need, then the rest of the resizing is done
-        # by Imagemagick. We can't resize straight to the size we need since the shrink factor
-        # in this version of VIPS is an integer
-        shrink_factor = max(1, int(self.context.vips["width"] // (2 * self.context.request.width)))
+        # We thumbnail to roughly twice the size we need, then the rest of the resizing
+        # is done by Imagemagick.
+        target_width = 2 * self.context.request.width
 
-        # T218272: If shrink_factor == 1, VIPS doesn't scale the image.
+        # T218272: If the original isn't larger than the target, VIPS has nothing to do.
         # Don't bother running the command and just let ImageMagick handle it.
-        if shrink_factor == 1:
+        if self.context.vips["width"] <= target_width:
             return super().create_image(buffer)
 
-        result = self.shrink(buffer, shrink_factor)
+        result = self.thumbnail(buffer, target_width)
 
         return super().create_image(result)
 
-    def shrink(self, buffer, shrink_factor):
-        self.debug("[VIPS] Shrinking with command")
+    def thumbnail(self, buffer, target_width):
+        self.debug("[VIPS] Thumbnailing with command")
         self.prepare_source(buffer)
 
         try:
@@ -83,7 +82,7 @@ class Engine(BaseWikimediaEngine):
 
         for i in range(3):
             try:
-                return self.shrink_for_page(source, shrink_factor, output_args)
+                return self.thumbnail_for_page(source, target_width, output_args)
             except CommandError as e:
                 if "does not contain page" in e.args[2].decode("utf-8"):
                     # The page is probably out of bounds, try again without
@@ -99,11 +98,22 @@ class Engine(BaseWikimediaEngine):
                     self.cleanup_source()
                     raise e
 
-    def shrink_for_page(self, source, shrink_factor, output_args=""):
+    def thumbnail_for_page(self, source, target_width, output_args=""):
         temp_dir = mkdtemp()
         destination = os.path.join(temp_dir, "vips_result.png")
 
-        command = [self.context.config.VIPS_PATH, "shrink", source, destination + output_args, "%d" % shrink_factor, "%d" % shrink_factor]
+        # thumbnail fits the image in a width x height box, height defaults to width.
+        # Use VIPS_MAX_COORD as height so that only the width constrains the result.
+        command = [
+            self.context.config.VIPS_PATH,
+            "thumbnail",
+            source,
+            destination + output_args,
+            "%d" % target_width,
+            "--height",
+            "10000000",
+            "--no-rotate",
+        ]
 
         try:
             self.command(command, clean_on_error=False)

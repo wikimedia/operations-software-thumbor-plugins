@@ -21,7 +21,7 @@ class WikimediaVipsHttpsLoaderTest(WikimediaTestCase):
             expected_width=400,
             expected_height=254,
             expected_ssim=0.95,
-            size_tolerance=0.7,
+            size_tolerance=1.15,
         )
 
     def test_multipage_tiff(self):
@@ -65,5 +65,5 @@ class WikimediaVipsHttpsLoaderTest(WikimediaTestCase):
             expected_width=400,
             expected_height=200,
             expected_ssim=0.94,
-            size_tolerance=1.0,
+            size_tolerance=0.95,
         )

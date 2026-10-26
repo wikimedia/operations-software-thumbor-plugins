@@ -26,7 +26,7 @@ class WikimediaVipsTest(WikimediaTestCase):
             expected_width=400,
             expected_height=254,
             expected_ssim=0.95,
-            size_tolerance=0.61,
+            size_tolerance=1.01,
         )
         self.run_and_check_ssim_and_size(
             "/thumbor/unsafe/400x/filters:format(webp)/0729.tiff",
@@ -35,7 +35,7 @@ class WikimediaVipsTest(WikimediaTestCase):
             expected_width=400,
             expected_height=254,
             expected_ssim=0.98,
-            size_tolerance=1.12,
+            size_tolerance=1.82,
         )
 
     def test_multipage_tiff(self):

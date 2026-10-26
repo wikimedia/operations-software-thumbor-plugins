@@ -10,7 +10,7 @@ class WikimediaTiffTest(WikimediaTestCase):
             expected_width=400,
             expected_height=254,
             expected_ssim=0.97,
-            size_tolerance=0.68,
+            size_tolerance=1.11,
         )
         self.run_and_check_ssim_and_size(
             "/thumbor/unsafe/400x/filters:format(webp)/0729.tiff",
@@ -19,7 +19,7 @@ class WikimediaTiffTest(WikimediaTestCase):
             expected_width=400,
             expected_height=254,
             expected_ssim=0.97,
-            size_tolerance=0.5,
+            size_tolerance=0.82,
         )
         self.run_and_check_ssim_and_size(
             "/thumbor/unsafe/300x/Lejeune.TIF",

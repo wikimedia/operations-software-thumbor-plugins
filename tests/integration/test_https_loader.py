@@ -53,7 +53,7 @@ class WikimediaHttpsLoaderTest(WikimediaTestCase):
             expected_width=400,
             expected_height=254,
             expected_ssim=0.97,
-            size_tolerance=0.68,
+            size_tolerance=1.11,
         )
 
     def test_multipage_tiff(self):
